@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nacho</title>
+<meta name="description" content="Nacho, your cowboy buddy. Talk, learn English and get help with anything.">
+<meta name="theme-color" content="#FFD23F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nacho">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#FFD23F;--sun2:#FFB627;--leather:#7A3E17;--leather2:#5B2C0F;--bandana:#C8312B;--cream:#FFF4D6;--ink:#3A1F0B}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 80% at 50% 30%,#FFE27A 0%,var(--sun) 45%,var(--sun2) 100%);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+header{text-align:center}
+h1{font-family:Rye,serif;font-weight:400;font-size:clamp(40px,11vw,60px);line-height:1;color:var(--leather);letter-spacing:1px;text-shadow:0 3px 0 rgba(255,255,255,.45)}
+.tag{font-weight:800;font-size:15px;color:var(--leather2);opacity:.85;margin-top:4px}
+.stage{flex:1;min-height:0;width:100%;display:grid;place-items:center;position:relative}
+.ring{position:absolute;width:min(78vw,52vh,420px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 0 rgba(200,49,43,.0);transition:box-shadow .08s linear,background .3s}
+.avatar{position:relative;width:min(72vw,48vh,390px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 18px 40px rgba(91,44,15,.35);transform-origin:50% 90%;animation:idle 3.2s ease-in-out infinite;background:var(--sun)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 80%;transition:transform .07s linear}
+@keyframes idle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1deg)}}
+.talking .avatar{animation:none}
+.bubble{position:absolute;top:2%;right:4%;background:#fff;border-radius:18px;padding:8px 14px;font-weight:900;font-size:15px;color:var(--leather);box-shadow:0 6px 16px rgba(91,44,15,.2);opacity:0;transform:translateY(6px) scale(.95);transition:.25s}
+.bubble::after{content:"";position:absolute;left:18px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.show .bubble{opacity:1;transform:none}
+.status{min-height:24px;font-weight:800;font-size:16px;color:var(--leather2);text-align:center;margin:6px 0 10px}
+.log{width:100%;max-width:520px;max-height:22vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:12px;-webkit-user-select:text;user-select:text;scrollbar-width:none}
+.log:empty{display:none}
+.m{max-width:85%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.35}
+.m.ai{align-self:flex-start;background:rgba(255,255,255,.85);border-bottom-left-radius:4px}
+.m.me{align-self:flex-end;background:var(--leather);color:var(--cream);border-bottom-right-radius:4px}
+.call{appearance:none;border:0;cursor:pointer;min-height:64px;width:100%;max-width:420px;border-radius:999px;font:900 21px Nunito,sans-serif;color:var(--cream);background:var(--leather);box-shadow:0 6px 0 var(--leather2),0 14px 24px rgba(91,44,15,.3);display:flex;align-items:center;justify-content:center;gap:12px;transition:transform .08s,box-shadow .08s,background .2s}
+.call:active{transform:translateY(4px);box-shadow:0 2px 0 var(--leather2),0 6px 12px rgba(91,44,15,.3)}
+.call.end{background:var(--bandana);box-shadow:0 6px 0 #8E1F1B,0 14px 24px rgba(91,44,15,.3)}
+.call:disabled{opacity:.7}
+.call svg{width:26px;height:26px}
+.row{display:flex;gap:10px;width:100%;max-width:420px;margin-top:10px;justify-content:center}
+.small{appearance:none;border:2px solid rgba(91,44,15,.35);background:rgba(255,255,255,.4);color:var(--leather2);font:800 14px Nunito,sans-serif;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+.small[aria-pressed=true]{background:var(--leather2);color:var(--cream);border-color:var(--leather2)}
+.small:focus-visible,.call:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.avatar{animation:none}.avatar img{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1>Nacho</h1>
+    <p class="tag">Your cowboy buddy · Tu compadre para todo</p>
+  </header>
+  <div class="stage" id="stage">
+    <div class="ring" id="ring"></div>
+    <div class="avatar"><img id="face" src="nacho.jpg" alt="Nacho, a fluffy plush cowboy with a big mustache, hat and red bandana"></div>
+    <div class="bubble" id="bubble">Howdy, partner!</div>
+  </div>
+  <p class="status" id="status">Tap the button and say hi 👋</p>
+  <div class="log" id="log" aria-live="polite" hidden></div>
+  <button class="call" id="call" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span id="callTxt">Talk to Nacho</span>
+  </button>
+  <div class="row">
+    <button class="small" id="tr" type="button" aria-pressed="false">Ver texto</button>
+    <button class="small" id="mute" type="button" aria-pressed="false" hidden>Silenciar mic</button>
+  </div>
+</div>
+<script type="module">
+const AGENT_ID = "agent_1201ma26xvneenn8s4nv7xfqsc6g";
+const $ = id => document.getElementById(id);
+let conv = null, raf = 0, muted = false, Conversation = null;
+
+const setStatus = t => $("status").textContent = t;
+const bubble = (t, on=true) => { $("bubble").textContent = t; $("stage").classList.toggle("show", on); };
+
+function addMsg(text, who){
+  const d = document.createElement("div");
+  d.className = "m " + (who === "ai" ? "ai" : "me");
+  d.textContent = text;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function animate(){
+  if(!conv) return;
+  let out = 0, inp = 0;
+  try { out = conv.getOutputVolume() || 0; inp = conv.getInputVolume() || 0; } catch {}
+  const s = 1 + Math.min(out * 1.6, .14);
+  const r = Math.sin(performance.now()/90) * out * 6;
+  $("face").style.transform = `scale(${s}) rotate(${r}deg)`;
+  const glow = Math.min(inp * 120, 60);
+  $("ring").style.boxShadow = `0 0 0 ${glow}px rgba(255,255,255,.35)`;
+  raf = requestAnimationFrame(animate);
+}
+
+function resetUI(){
+  cancelAnimationFrame(raf);
+  $("face").style.transform = "";
+  $("ring").style.boxShadow = "";
+  $("app").classList.remove("talking");
+  $("call").classList.remove("end");
+  $("callTxt").textContent = "Talk to Nacho";
+  $("call").disabled = false;
+  $("mute").hidden = true;
+  muted = false; $("mute").setAttribute("aria-pressed","false"); $("mute").textContent = "Silenciar mic";
+}
+
+async function start(){
+  $("call").disabled = true;
+  setStatus("Calling Nacho...");
+  bubble("Howdy, partner!");
+  try{
+    await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    setStatus("Necesito permiso del micrófono. Revisa Ajustes > Safari > Micrófono.");
+    $("call").disabled = false; bubble("",false); return;
+  }
+  try{
+    if(!Conversation) ({ Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm"));
+    conv = await Conversation.startSession({
+      agentId: AGENT_ID,
+      connectionType: "webrtc",
+      onConnect(){ setStatus("Nacho is listening..."); },
+      onDisconnect(){ conv = null; resetUI(); setStatus("Ride safe, partner! Tap to talk again."); bubble("See ya, partner!"); setTimeout(()=>bubble("",false),2500); },
+      onError(msg){ setStatus("Algo falló: " + (msg || "intenta otra vez")); },
+      onModeChange({mode}){
+        if(mode === "speaking"){ setStatus("Nacho is talking..."); bubble("",false); }
+        else { setStatus(muted ? "Mic en silencio" : "Nacho is listening..."); }
+      },
+      onMessage(p){ if(p && p.message) addMsg(p.message, (p.role || p.source) === "user" ? "me" : "ai"); }
+    });
+    $("app").classList.add("talking");
+    $("call").classList.add("end");
+    $("callTxt").textContent = "Adiós, Nacho";
+    $("call").disabled = false;
+    $("mute").hidden = false;
+    animate();
+  }catch(e){
+    console.error(e);
+    conv = null; resetUI();
+    setStatus("No me pude conectar. Revisa tu internet e intenta otra vez.");
+    bubble("",false);
+  }
+}
+
+async function stop(){
+  $("call").disabled = true;
+  try{ await conv?.endSession(); }catch{}
+  conv = null; resetUI();
+}
+
+$("call").addEventListener("click", () => conv ? stop() : start());
+$("tr").addEventListener("click", () => {
+  const on = $("log").hidden; $("log").hidden = !on;
+  $("tr").setAttribute("aria-pressed", String(on));
+  $("tr").textContent = on ? "Ocultar texto" : "Ver texto";
+});
+$("mute").addEventListener("click", () => {
+  if(!conv) return;
+  muted = !muted;
+  try{ conv.setMicMuted(muted); }catch{}
+  $("mute").setAttribute("aria-pressed", String(muted));
+  $("mute").textContent = muted ? "Activar mic" : "Silenciar mic";
+  setStatus(muted ? "Mic en silencio" : "Nacho is listening...");
+});
+setTimeout(()=>bubble("Howdy, partner!"), 600);
+setTimeout(()=>bubble("",false), 3800);
+</script>
+</body>
+</html>
